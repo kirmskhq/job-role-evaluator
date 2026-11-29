@@ -24,8 +24,8 @@ export default function Home() {
             See what a job ad really means
           </h1>
           <p className="mt-4 text-lg text-muted-foreground text-pretty">
-            Paste a vacancy and get a one-screen read: the real role, key requirements, likely gaps, a salary range,
-            and good questions to ask the employer.
+            A fast breakdown of the job profile, plus insight into the likely salary range. See the real role,
+            key requirements, likely gaps and smart questions to ask the employer, all on one screen.
           </p>
         </div>
         <div className="mx-auto max-w-3xl [&:has(section)]:max-w-5xl">
