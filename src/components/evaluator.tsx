@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, ChevronDown, Copy, FileText, Link2, Loader2, Lock, RotateCcw, UserRound } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Copy, FileText, Link2, Loader2, Lock, RotateCcw, Sparkles, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ReportView, reportToMarkdown } from "@/components/report-view";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,26 @@ export function Evaluator() {
   }, [loading]);
 
   const hasInput = mode === "text" ? text.trim().length > 0 : url.trim().length > 0;
-  const canSubmit = hasInput && (!TURNSTILE_SITE_KEY || Boolean(token));
+  const canSubmit = hasInput;
+  const [waitingForCheck, setWaitingForCheck] = useState(false);
+
+  // If the person pressed Evaluate before the human check finished, send as soon as it does.
+  useEffect(() => {
+    if (waitingForCheck && token) {
+      setWaitingForCheck(false);
+      void submit();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waitingForCheck, token]);
+
+  function onEvaluate() {
+    if (TURNSTILE_SITE_KEY && !token) {
+      setError(null);
+      setWaitingForCheck(true);
+      return;
+    }
+    void submit();
+  }
 
   async function submit() {
     setLoading(true);
@@ -113,7 +132,7 @@ export function Evaluator() {
               <Input
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && canSubmit && !loading && submit()}
+                onKeyDown={(e) => e.key === "Enter" && canSubmit && !loading && onEvaluate()}
                 placeholder="https://company.com/careers/product-manager"
                 inputMode="url"
                 className="h-11 text-[15px]"
@@ -154,20 +173,34 @@ export function Evaluator() {
           )}
         </div>
 
+        <div className="flex justify-center px-3 has-[iframe]:pb-3">
+          <Turnstile ref={turnstile} onToken={setToken} />
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 px-3 pb-1 pt-3">
           {mode === "text" ? (
-            <button
+            <Button
+              variant="outline"
               onClick={() => setText(SAMPLE_AD)}
-              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              className="h-10 rounded-xl px-4"
             >
-              Try an example
-            </button>
+              <Sparkles className="size-4 text-brand" /> Try an example
+            </Button>
           ) : null}
           <div className="ml-auto flex items-center gap-3">
-          <Turnstile ref={turnstile} onToken={setToken} />
+          {!hasInput && !loading && (
+            <span className="hidden text-xs text-muted-foreground sm:inline">
+              {mode === "text" ? "Paste an ad to start" : "Paste a link to start"}
+            </span>
+          )}
+          {waitingForCheck && (
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Loader2 className="size-3 animate-spin" /> Quick human check…
+            </span>
+          )}
           <Button
-            onClick={submit}
-            disabled={!canSubmit || loading}
+            onClick={onEvaluate}
+            disabled={!canSubmit || loading || waitingForCheck}
             className="h-10 rounded-xl bg-brand px-5 text-white hover:bg-brand/90"
           >
             {loading ? <Loader2 className="size-4 animate-spin" /> : null}
