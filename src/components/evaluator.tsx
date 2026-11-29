@@ -98,7 +98,8 @@ export function Evaluator() {
   return (
     <div className="space-y-8">
       <div className="rounded-2xl border border-border/70 bg-card p-2 shadow-sm">
-        <div className="flex gap-1 p-1" role="tablist" aria-label="Input type">
+        <div className="flex flex-wrap items-center gap-2 p-1">
+        <div className="flex gap-1" role="tablist" aria-label="Input type">
           {(
             [
               ["text", "Paste the ad", FileText],
@@ -117,6 +118,17 @@ export function Evaluator() {
               <Icon className="size-4" /> {label}
             </button>
           ))}
+        </div>
+          {mode === "text" && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setText(SAMPLE_AD)}
+              className="ml-auto h-8 rounded-lg px-3"
+            >
+              <Sparkles className="size-3.5 text-brand" /> Try an example
+            </Button>
+          )}
         </div>
 
         <div className="px-1 pb-1">
@@ -178,19 +190,10 @@ export function Evaluator() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 px-3 pb-1 pt-3">
-          {mode === "text" ? (
-            <Button
-              variant="outline"
-              onClick={() => setText(SAMPLE_AD)}
-              className="h-10 rounded-xl px-4"
-            >
-              <Sparkles className="size-4 text-brand" /> Try an example
-            </Button>
-          ) : null}
           <div className="ml-auto flex items-center gap-3">
           {!hasInput && !loading && (
             <span className="hidden text-xs text-muted-foreground sm:inline">
-              {mode === "text" ? "Paste an ad to start" : "Paste a link to start"}
+              {mode === "text" ? "Paste an ad or try the example" : "Paste a link to start"}
             </span>
           )}
           {waitingForCheck && (
