@@ -23,10 +23,16 @@ export default function Home() {
           <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             See what a job ad really means
           </h1>
-          <p className="mt-4 text-lg text-foreground text-pretty">
-            A fast breakdown of the job profile, plus insight into the likely salary range. See the real role,
-            key requirements, likely gaps and smart questions to ask the employer, all on one screen.
-          </p>
+          <div className="mx-auto mt-5 max-w-xl space-y-2 text-left text-lg text-foreground text-pretty">
+            <p className="flex gap-2.5">
+              <span aria-hidden>⚡</span>
+              <span>A fast breakdown of the job profile, plus insight into the likely salary range.</span>
+            </p>
+            <p className="flex gap-2.5">
+              <span aria-hidden>🔍</span>
+              <span>See the real role, key requirements, likely gaps and smart questions to ask the employer, all on one screen.</span>
+            </p>
+          </div>
         </div>
         <div className="mx-auto max-w-3xl [&:has(section)]:max-w-5xl">
           <Evaluator />
