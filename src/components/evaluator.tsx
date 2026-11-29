@@ -12,7 +12,7 @@ import { SAMPLE_AD } from "@/lib/sample";
 import type { Report } from "@/lib/schema";
 
 type Mode = "text" | "url";
-const STEPS = ["Reading the ad", "Separating must-haves from wishes", "Estimating the salary", "Writing your questions"];
+const STEPS = ["Reading the job ad", "Separating must-haves from wishes", "Estimating the salary", "Writing your questions"];
 
 export function Evaluator() {
   const [mode, setMode] = useState<Mode>("text");
@@ -102,7 +102,7 @@ export function Evaluator() {
         <div className="flex gap-1" role="tablist" aria-label="Input type">
           {(
             [
-              ["text", "Paste the ad", FileText],
+              ["text", "Paste the job ad", FileText],
               ["url", "Paste a link", Link2],
             ] as const
           ).map(([m, label, Icon]) => (
@@ -193,7 +193,7 @@ export function Evaluator() {
           <div className="ml-auto flex items-center gap-3">
           {!hasInput && !loading && (
             <span className="hidden text-xs text-muted-foreground sm:inline">
-              {mode === "text" ? "Paste an ad or try the example" : "Paste a link to start"}
+              {mode === "text" ? "Paste a job ad or try the example" : "Paste a link to start"}
             </span>
           )}
           {waitingForCheck && (
@@ -215,7 +215,7 @@ export function Evaluator() {
       </div>
 
       <p className="-mt-5 px-1 text-center text-xs text-muted-foreground">
-        We don&apos;t store your ad or CV. We keep anonymous stats (like role type, region and salary band) to improve the
+        We don&apos;t store your job ad or CV. We keep anonymous stats (like role type, region and salary band) to improve the
         tool.{" "}
         <a href="/privacy" className="underline underline-offset-4 hover:text-foreground">
           Privacy
@@ -253,7 +253,7 @@ export function Evaluator() {
                   {copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy as text"}
                 </Button>
                 <Button variant="ghost" size="sm" onClick={reset} className="rounded-lg">
-                  <RotateCcw /> New ad
+                  <RotateCcw /> New job ad
                 </Button>
               </div>
             </div>

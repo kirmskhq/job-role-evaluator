@@ -100,7 +100,7 @@ export function ReportView({ report }: { report: Report }) {
         <div className="mt-1 text-xs text-muted-foreground">per year, before tax</div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Badge variant={salary.stated_in_ad ? "default" : "outline"} className="rounded-full">
-            {salary.stated_in_ad ? "Stated in the ad" : "Not in the ad"}
+            {salary.stated_in_ad ? "Stated in the job ad" : "Not in the job ad"}
           </Badge>
           {!salary.stated_in_ad && (
             <Badge variant="outline" className="rounded-full">
@@ -139,7 +139,7 @@ export function ReportView({ report }: { report: Report }) {
           <p className="mb-3 rounded-lg bg-brand-soft px-3 py-2 text-sm leading-relaxed text-foreground">{report.fit_summary}</p>
         ) : (
           <p className="mb-3 text-xs text-muted-foreground">
-            Based on the ad alone. Add your CV for a personal check.
+            Based on the job ad alone. Add your CV for a personal check.
           </p>
         )}
         <ul className="space-y-3">
@@ -194,7 +194,7 @@ export function reportToMarkdown(r: Report): string {
     ...r.day_to_day.map((x) => `- ${x}`),
     "",
     "## Salary",
-    `${formatMoney(r.salary.low, r.salary.currency)} – ${formatMoney(r.salary.high, r.salary.currency)} per year, before tax (${r.salary.stated_in_ad ? "stated in the ad" : "estimate"}). ${r.salary.basis}`,
+    `${formatMoney(r.salary.low, r.salary.currency)} – ${formatMoney(r.salary.high, r.salary.currency)} per year, before tax (${r.salary.stated_in_ad ? "stated in the job ad" : "estimate"}). ${r.salary.basis}`,
     "",
     "## Must have",
     ...r.must_haves.map((x) => `- ${x}`),

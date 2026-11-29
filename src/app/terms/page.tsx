@@ -18,7 +18,7 @@ export default function Terms() {
         <h2>Guidance, not advice</h2>
         <ul>
           <li>Reports are written by an AI model and can be wrong or incomplete.</li>
-          <li>Salary figures are estimates unless the ad states them. Check them before you rely on them.</li>
+          <li>Salary figures are estimates unless the job ad states them. Check them before you rely on them.</li>
           <li>Nothing here is career, legal, financial or recruitment advice. Decisions are yours.</li>
         </ul>
       </section>

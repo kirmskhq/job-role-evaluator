@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     try {
       adText = await fetchAdText(url.trim());
     } catch (e) {
-      return fail(e instanceof FetchAdError ? e.message : "We couldn't open that link. Paste the ad text instead.", 422);
+      return fail(e instanceof FetchAdError ? e.message : "We couldn't open that link. Paste the job ad text instead.", 422);
     }
   }
   if (adText.length < 80) return fail("Paste a bit more of the job ad so there's enough to work with.", 400);
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
     console.error("[llm]", e);
     if (e instanceof LlmError && e.kind === "busy") return fail("The service is busy right now. Please try again in a minute.", 503);
     if (e instanceof LlmError && e.kind === "config") return fail("The service isn't configured correctly yet.", 500);
-    if (e instanceof LlmError && e.kind === "bad_output") return fail("We couldn't evaluate this ad. Please try again.", 502);
-    return fail("Something went wrong while evaluating the ad. Please try again.", 500);
+    if (e instanceof LlmError && e.kind === "bad_output") return fail("We couldn't evaluate this job ad. Please try again.", 502);
+    return fail("Something went wrong while evaluating the job ad. Please try again.", 500);
   }
 }

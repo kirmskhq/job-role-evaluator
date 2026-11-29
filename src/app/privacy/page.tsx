@@ -33,7 +33,7 @@ export default function Privacy() {
         <h2>What we process, why, and on what legal basis</h2>
         <ul>
           <li>
-            <strong>The ad and your CV (if you add one).</strong> Sent to our AI provider only to write the report you
+            <strong>The job ad and your CV (if you add one).</strong> Sent to our AI provider only to write the report you
             asked for, then discarded. We don&apos;t save them. Basis: providing the service you requested (GDPR Art.
             6(1)(b)). A CV contains personal data, so feel free to remove your name and contact details before pasting.
           </li>
@@ -46,7 +46,7 @@ export default function Privacy() {
             <strong>Anonymous statistics.</strong> After each report we save only coarse fields from the report: role
             family, seniority, industry, the job&apos;s region, country and work mode, a salary band, whether a CV was
             added, whether text or a link was used, the date, and the two-letter country code you&apos;re visiting
-            from. Nothing that identifies you is kept with them: no ad text, CV, name, contact details, IP address,
+            from. Nothing that identifies you is kept with them: no job ad text, CV, name, contact details, IP address,
             city or exact time. Basis: legitimate interest in understanding use and improving the tool (Art. 6(1)(f)).
           </li>
         </ul>
@@ -55,7 +55,7 @@ export default function Privacy() {
       <section>
         <h2>How long we keep it</h2>
         <ul>
-          <li>Ad and CV text: not stored by us.</li>
+          <li>Job ad and CV text: not stored by us.</li>
           <li>Hashed IP request counters: deleted automatically within 1 hour.</li>
           <li>Anonymous statistics: kept while the project runs (the most recent 50,000 entries).</li>
         </ul>
@@ -65,7 +65,7 @@ export default function Privacy() {
         <h2>Service providers we use</h2>
         <ul>
           <li>
-            <strong>Groq, Inc.</strong> (USA): runs the AI model that writes the report. It processes the ad and CV
+            <strong>Groq, Inc.</strong> (USA): runs the AI model that writes the report. It processes the job ad and CV
             under its own terms and data processing agreement.
           </li>
           <li>
@@ -89,7 +89,7 @@ export default function Privacy() {
         <h2>Your rights</h2>
         <p>
           Depending on where you live, you can ask to access, correct or delete personal data, object to processing,
-          and complain to your data protection authority. Because we don&apos;t keep your ad, CV or IP address, there
+          and complain to your data protection authority. Because we don&apos;t keep your job ad, CV or IP address, there
           is usually nothing we can link back to you. Contact {contact} with any request.
         </p>
       </section>

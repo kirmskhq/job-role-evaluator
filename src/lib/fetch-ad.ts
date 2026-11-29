@@ -121,17 +121,17 @@ export async function fetchAdText(raw: string): Promise<string> {
     break;
   }
   if (!res || !res.ok) {
-    throw new FetchAdError("That site didn't let us read the page. Paste the ad text instead.");
+    throw new FetchAdError("That site didn't let us read the page. Paste the job ad text instead.");
   }
   const type = res.headers.get("content-type") ?? "";
   if (!/text\/html|text\/plain|xhtml/.test(type)) {
-    throw new FetchAdError("That link isn't a web page we can read. Paste the ad text instead.");
+    throw new FetchAdError("That link isn't a web page we can read. Paste the job ad text instead.");
   }
   const buf = await res.arrayBuffer();
   const html = new TextDecoder().decode(buf.byteLength > MAX_BYTES ? buf.slice(0, MAX_BYTES) : buf);
   const text = extractJobPosting(html) ?? htmlToText(html);
   if (text.length < 200) {
-    throw new FetchAdError("We couldn't find the ad on that page (it may need a login). Paste the ad text instead.");
+    throw new FetchAdError("We couldn't find the job ad on that page (it may need a login). Paste the job ad text instead.");
   }
   return text;
 }
