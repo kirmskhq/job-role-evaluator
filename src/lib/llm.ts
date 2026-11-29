@@ -13,16 +13,23 @@ export class LlmError extends Error {
   }
 }
 
+// Default OpenAI-compatible provider: Groq running GPT-OSS 120B.
+const DEFAULT_BASE_URL = "https://api.groq.com/openai/v1";
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
+const baseUrl = () => process.env.LLM_BASE_URL || DEFAULT_BASE_URL;
+const modelName = () => process.env.LLM_MODEL || DEFAULT_MODEL;
+
 /**
  * Which provider to use:
- * - "openai": any OpenAI-compatible API (e.g. NeuralDeep). Needs LLM_BASE_URL, LLM_API_KEY, LLM_MODEL.
+ * - "openai": any OpenAI-compatible API. Needs LLM_API_KEY; LLM_BASE_URL and LLM_MODEL default to Groq + GPT-OSS 120B
+ *   (set them to switch, e.g. to NeuralDeep).
  * - "anthropic": Claude API. Needs ANTHROPIC_API_KEY.
- * Default: "openai" when LLM_BASE_URL is set, else "anthropic".
+ * Default: "openai" when LLM_API_KEY is set, else "anthropic" when ANTHROPIC_API_KEY is set.
  */
 export function provider(): "openai" | "anthropic" | null {
   const p = process.env.LLM_PROVIDER?.toLowerCase();
   if (p === "openai" || p === "anthropic") return p;
-  if (process.env.LLM_BASE_URL && process.env.LLM_API_KEY) return "openai";
+  if (process.env.LLM_API_KEY) return "openai";
   if (process.env.ANTHROPIC_API_KEY) return "anthropic";
   return null;
 }
@@ -41,7 +48,7 @@ async function viaAnthropic(ad: string, cv?: string): Promise<Report> {
   const client = new Anthropic();
   try {
     const response = await client.beta.messages.parse({
-      model: process.env.LLM_MODEL || process.env.ANTHROPIC_MODEL || "claude-opus-5-5",
+      model: process.env.ANTHROPIC_MODEL || "claude-opus-5-5",
       max_tokens: 8000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
@@ -76,25 +83,26 @@ function extractJson(text: string): unknown {
 }
 
 async function chat(messages: { role: string; content: string }[], jsonMode: boolean): Promise<Response> {
-  const base = (process.env.LLM_BASE_URL ?? "").replace(/\/+$/, "");
+  const base = baseUrl().replace(/\/+$/, "");
+  const model = modelName();
   return fetch(`${base}/chat/completions`, {
     method: "POST",
     signal: AbortSignal.timeout(55_000),
     headers: { "content-type": "application/json", authorization: `Bearer ${process.env.LLM_API_KEY}` },
     body: JSON.stringify({
-      model: process.env.LLM_MODEL,
+      model,
       temperature: 0.2,
-      max_tokens: 4000,
+      max_tokens: 8000,
       messages,
+      // GPT-OSS models think before answering; keep that short for speed.
+      ...(model.includes("gpt-oss") ? { reasoning_effort: process.env.LLM_REASONING_EFFORT || "low" } : {}),
       ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
     }),
   });
 }
 
 async function viaOpenAICompatible(ad: string, cv?: string): Promise<Report> {
-  if (!process.env.LLM_BASE_URL || !process.env.LLM_API_KEY || !process.env.LLM_MODEL) {
-    throw new LlmError("LLM_BASE_URL, LLM_API_KEY and LLM_MODEL must all be set", "config");
-  }
+  if (!process.env.LLM_API_KEY) throw new LlmError("LLM_API_KEY is not set", "config");
   const messages = [
     {
       role: "system",

@@ -9,26 +9,18 @@
  * (fine for local dev, NOT safe in production).
  */
 
-const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
-const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
+import { redis, redisConfigured } from "./redis";
 
 const memory = new Map<string, { n: number; exp: number }>();
 
 async function incr(key: string, ttlSeconds: number): Promise<number> {
-  if (REDIS_URL && REDIS_TOKEN) {
-    const res = await fetch(`${REDIS_URL.replace(/\/+$/, "")}/pipeline`, {
-      method: "POST",
-      headers: { authorization: `Bearer ${REDIS_TOKEN}`, "content-type": "application/json" },
-      body: JSON.stringify([
-        ["INCR", key],
-        ["EXPIRE", key, String(ttlSeconds), "NX"],
-      ]),
-      signal: AbortSignal.timeout(3000),
-    });
-    if (!res.ok) throw new Error(`Redis error ${res.status}`);
-    const [first] = (await res.json()) as { result?: number; error?: string }[];
-    if (typeof first?.result !== "number") throw new Error(`Redis error: ${first?.error}`);
-    return first.result;
+  if (redisConfigured()) {
+    const [n] = await redis([
+      ["INCR", key],
+      ["EXPIRE", key, String(ttlSeconds), "NX"],
+    ]);
+    if (typeof n !== "number") throw new Error("Redis INCR failed");
+    return n;
   }
   const now = Date.now();
   const cur = memory.get(key);
@@ -68,6 +60,4 @@ export async function takeQuota(ip: string): Promise<LimitResult> {
   return "ok";
 }
 
-export function storeIsShared(): boolean {
-  return Boolean(REDIS_URL && REDIS_TOKEN);
-}
+export const storeIsShared = redisConfigured;

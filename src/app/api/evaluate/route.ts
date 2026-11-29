@@ -4,6 +4,7 @@ import { fetchAdText, FetchAdError } from "@/lib/fetch-ad";
 import { storeIsShared, takeQuota, verifyHuman } from "@/lib/guard";
 import { generateReport, LlmError, provider } from "@/lib/llm";
 import { SAMPLE_REPORT } from "@/lib/sample";
+import { recordEvent, toEvent } from "@/lib/stats";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -61,6 +62,7 @@ export async function POST(req: Request) {
 
   try {
     const report = await generateReport(adText, cv);
+    await recordEvent(toEvent(report, Boolean(cv), parsed.data.text?.trim() ? "text" : "url"));
     return NextResponse.json({ report });
   } catch (e) {
     console.error("[llm]", e);

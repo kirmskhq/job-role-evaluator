@@ -178,6 +178,14 @@ export function Evaluator() {
         </div>
       </div>
 
+      <p className="-mt-5 px-1 text-center text-xs text-muted-foreground">
+        We don&apos;t store your ad or CV. We keep anonymous stats (like role type and salary band) to improve the
+        tool.{" "}
+        <a href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+          Privacy
+        </a>
+      </p>
+
       {error && (
         <div role="alert" className="rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           {error}

@@ -5,6 +5,13 @@ export const ReportSchema = z.object({
   company: z.string().nullable().describe("Employer name if stated, else null."),
   location: z.string().nullable().describe("City/country and remote/hybrid/on-site if stated, else null."),
   seniority: z.string().describe("e.g. Junior, Mid, Senior, Lead, Head of. Infer from scope if not stated."),
+  role_family: z
+    .string()
+    .describe(
+      "One broad family: Engineering, Product, Design, Data, Marketing, Sales, Customer Success, Operations, Finance, HR, Legal, Management, Healthcare, Education, Other.",
+    ),
+  industry: z.string().nullable().describe("Employer's industry in 1-3 words (e.g. Fintech, Retail, Healthcare), or null."),
+  country: z.string().nullable().describe("Country of the job in English, or null if unknown or fully remote."),
   employment_type: z.string().nullable().describe("Full-time, contract, part-time, etc. Null if unclear."),
   summary: z
     .string()

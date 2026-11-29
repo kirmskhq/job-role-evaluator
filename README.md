@@ -15,14 +15,15 @@ Visitors enter nothing but the ad. The AI call runs on the server with the owner
 
 ## Stack
 
-Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · any OpenAI-compatible LLM or the Claude API · Cloudflare Turnstile · Upstash Redis · Vercel
+Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Groq (GPT-OSS 120B) or any OpenAI-compatible LLM, or the Claude API · Cloudflare Turnstile · Upstash Redis · Vercel
 
 ## How it works
 
 1. `src/app/api/evaluate/route.ts` takes `{ text }` or `{ url }`.
 2. Links are fetched server-side (`src/lib/fetch-ad.ts`). Private network addresses are blocked, and a schema.org `JobPosting` block is used when the page has one.
 3. The ad (and CV, if given) goes to the model wrapped in tags and is treated as data, not instructions (`src/lib/llm.ts`). The reply is validated against a Zod schema (`src/lib/schema.ts`); on an OpenAI-compatible provider a malformed reply gets one repair round.
-4. Nothing the user pastes is stored.
+4. Nothing the user pastes is stored. After each report, only coarse anonymous fields (role family, seniority, industry, country, salary band, CV yes/no, input type, date) are saved for research (`src/lib/stats.ts`), viewable at `/stats?key=STATS_KEY`.
+5. Plain-English [Terms](src/app/terms/page.tsx) and [Privacy](src/app/privacy/page.tsx) pages explain this to users.
 
 Without an API key the app returns a built-in sample report, so you can run the UI locally with no setup.
 
@@ -49,7 +50,7 @@ npm run dev
 ## Deploy on Vercel
 
 1. Import this repo at [vercel.com/new](https://vercel.com/new).
-2. Add your provider settings (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, or `ANTHROPIC_API_KEY`). See `.env.example`.
+2. Add `LLM_API_KEY` (a Groq key; see `.env.example` to use another provider) and a random `STATS_KEY`.
 3. In the project's **Storage** tab, add **Upstash for Redis** (free tier). It sets the Redis variables for you.
 4. Create a free Turnstile widget in Cloudflare for your Vercel domain, and add its two keys.
 5. Redeploy.

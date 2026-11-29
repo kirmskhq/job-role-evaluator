@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Evaluator } from "@/components/evaluator";
 
 export default function Home() {
@@ -33,7 +34,12 @@ export default function Home() {
       </main>
 
       <footer className="relative mx-auto max-w-5xl px-4 pb-10 text-center text-xs text-muted-foreground sm:px-6">
-        AI-generated guidance. Salary figures are estimates, so check them before you negotiate. Ads are not stored.
+        <p>AI-generated guidance. Salary figures are estimates, so check them before you negotiate.</p>
+        <p className="mt-2 space-x-4">
+          <Link href="/terms" className="hover:text-foreground">Terms</Link>
+          <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
+          <a href="https://github.com/kirmskhq/job-role-evaluator" className="hover:text-foreground">GitHub</a>
+        </p>
       </footer>
     </div>
   );
