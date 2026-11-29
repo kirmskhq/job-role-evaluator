@@ -1,11 +1,23 @@
 /**
  * Anonymous usage stats for research (e.g. most common role profiles).
- * Only coarse fields taken from the finished report are kept. Never the ad text, the CV, IPs or exact times.
+ * Only coarse fields taken from the finished report (plus the visitor's country code) are kept.
+ * Never the ad text, the CV, IPs, cities or exact times.
  */
 import { redis, redisConfigured } from "./redis";
 import type { Report } from "./schema";
 
-export const STAT_FIELDS = ["role_family", "seniority", "industry", "country", "salary_band", "cv", "source"] as const;
+export const STAT_FIELDS = [
+  "role_family",
+  "seniority",
+  "industry",
+  "region",
+  "country",
+  "work_mode",
+  "salary_band",
+  "visitor_country",
+  "cv",
+  "source",
+] as const;
 type StatField = (typeof STAT_FIELDS)[number];
 export type StatEvent = Record<StatField, string> & { day: string };
 
@@ -27,13 +39,17 @@ export function salaryBand(low: number, high: number, currency: string): string 
   return `${currency.toUpperCase()} ${fmt(lo)}–${fmt(lo + mag)}`;
 }
 
-export function toEvent(r: Report, cvProvided: boolean, source: "text" | "url"): StatEvent {
+/** visitorCountry: 2-letter code from the hosting provider's geo header (country only, never city or IP). */
+export function toEvent(r: Report, cvProvided: boolean, source: "text" | "url", visitorCountry?: string | null): StatEvent {
   return {
     day: new Date().toISOString().slice(0, 10),
     role_family: tidy(r.role_family),
     seniority: tidy(r.seniority),
     industry: tidy(r.industry),
     country: tidy(r.country),
+    region: tidy(r.region),
+    work_mode: tidy(r.work_mode),
+    visitor_country: /^[A-Z]{2}$/i.test(visitorCountry ?? "") ? visitorCountry!.toUpperCase() : "Unknown",
     salary_band: salaryBand(r.salary.low, r.salary.high, r.salary.currency),
     cv: cvProvided ? "Yes" : "No",
     source: source === "url" ? "Link" : "Pasted text",

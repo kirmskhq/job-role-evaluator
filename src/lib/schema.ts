@@ -12,6 +12,12 @@ export const ReportSchema = z.object({
     ),
   industry: z.string().nullable().describe("Employer's industry in 1-3 words (e.g. Fintech, Retail, Healthcare), or null."),
   country: z.string().nullable().describe("Country of the job in English, or null if unknown or fully remote."),
+  region: z
+    .string()
+    .describe(
+      "World region of the job: Europe, North America, Latin America, Middle East & Africa, CIS, South Asia, East & Southeast Asia, Oceania, Global/Remote, or Unknown.",
+    ),
+  work_mode: z.string().describe("One of: Remote, Hybrid, On-site, Unknown."),
   employment_type: z.string().nullable().describe("Full-time, contract, part-time, etc. Null if unclear."),
   summary: z
     .string()

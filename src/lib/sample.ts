@@ -29,6 +29,8 @@ export const SAMPLE_REPORT: Report = {
   role_family: "Product",
   industry: "Fintech",
   country: "United Kingdom",
+  region: "Europe",
+  work_mode: "Hybrid",
   employment_type: "Full-time",
   summary:
     "You'd own the money-movement part of the product: how small businesses take card payments at checkout and get paid out. It's a hands-on PM role across two engineering squads, with real regulatory work alongside the usual discovery and experiments.",

@@ -22,7 +22,7 @@ Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Groq (GPT-OSS
 1. `src/app/api/evaluate/route.ts` takes `{ text }` or `{ url }`.
 2. Links are fetched server-side (`src/lib/fetch-ad.ts`). Private network addresses are blocked, and a schema.org `JobPosting` block is used when the page has one.
 3. The ad (and CV, if given) goes to the model wrapped in tags and is treated as data, not instructions (`src/lib/llm.ts`). The reply is validated against a Zod schema (`src/lib/schema.ts`); on an OpenAI-compatible provider a malformed reply gets one repair round.
-4. Nothing the user pastes is stored. After each report, only coarse anonymous fields (role family, seniority, industry, country, salary band, CV yes/no, input type, date) are saved for research (`src/lib/stats.ts`), viewable at `/stats?key=STATS_KEY`.
+4. Nothing the user pastes is stored. After each report, only coarse anonymous fields (role family, seniority, industry, job region/country/work mode, salary band, visitor country code, CV yes/no, input type, date) are saved for research (`src/lib/stats.ts`), viewable at `/stats?key=STATS_KEY`.
 5. Plain-English [Terms](src/app/terms/page.tsx) and [Privacy](src/app/privacy/page.tsx) pages explain this to users.
 
 Without an API key the app returns a built-in sample report, so you can run the UI locally with no setup.

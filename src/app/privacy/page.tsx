@@ -25,7 +25,9 @@ export default function Privacy() {
         <h2>Anonymous statistics we keep</h2>
         <p>After each report we save only these coarse fields, taken from the report itself:</p>
         <ul>
-          <li>role family (for example Product or Engineering), seniority, industry and country</li>
+          <li>role family (for example Product or Engineering), seniority and industry</li>
+          <li>where the job is (world region, country, and remote, hybrid or on-site)</li>
+          <li>the country you are visiting from, as a two-letter code from our host&apos;s network data (never your city or IP address)</li>
           <li>a salary band (for example GBP 90k–100k)</li>
           <li>whether a CV was added (yes/no), whether you pasted text or a link, and the date</li>
         </ul>

@@ -179,7 +179,7 @@ export function Evaluator() {
       </div>
 
       <p className="-mt-5 px-1 text-center text-xs text-muted-foreground">
-        We don&apos;t store your ad or CV. We keep anonymous stats (like role type and salary band) to improve the
+        We don&apos;t store your ad or CV. We keep anonymous stats (like role type, region and salary band) to improve the
         tool.{" "}
         <a href="/privacy" className="underline underline-offset-4 hover:text-foreground">
           Privacy

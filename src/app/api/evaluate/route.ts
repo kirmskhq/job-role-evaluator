@@ -62,7 +62,7 @@ export async function POST(req: Request) {
 
   try {
     const report = await generateReport(adText, cv);
-    await recordEvent(toEvent(report, Boolean(cv), parsed.data.text?.trim() ? "text" : "url"));
+    await recordEvent(toEvent(report, Boolean(cv), parsed.data.text?.trim() ? "text" : "url", req.headers.get("x-vercel-ip-country")));
     return NextResponse.json({ report });
   } catch (e) {
     console.error("[llm]", e);
