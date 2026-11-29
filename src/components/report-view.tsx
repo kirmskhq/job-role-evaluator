@@ -130,7 +130,18 @@ export function ReportView({ report }: { report: Report }) {
         )}
       </Section>
 
-      <Section icon={<Lightbulb className="size-4" />} title="Likely gaps, and how to handle them" className="md:col-span-3">
+      <Section
+        icon={<Lightbulb className="size-4" />}
+        title={report.gaps_based_on_cv ? "Your gaps for this role" : "Where applicants often fall short"}
+        className="md:col-span-3"
+      >
+        {report.gaps_based_on_cv && report.fit_summary ? (
+          <p className="mb-3 rounded-lg bg-brand-soft px-3 py-2 text-sm leading-relaxed text-foreground">{report.fit_summary}</p>
+        ) : (
+          <p className="mb-3 text-xs text-muted-foreground">
+            Based on the ad alone. Add your CV for a personal check.
+          </p>
+        )}
         <ul className="space-y-3">
           {report.likely_gaps.map((g) => (
             <li key={g.requirement} className="text-sm">
@@ -191,7 +202,8 @@ export function reportToMarkdown(r: Report): string {
     "## Nice to have",
     ...r.nice_to_haves.map((x) => `- ${x}`),
     "",
-    "## Likely gaps",
+    r.gaps_based_on_cv ? "## Your gaps for this role" : "## Where applicants often fall short",
+    ...(r.fit_summary ? [r.fit_summary, ""] : []),
     ...r.likely_gaps.map((g) => `- **${g.requirement}**: ${g.tip}`),
     "",
     "## Questions to ask",

@@ -12,11 +12,16 @@ export const ReportSchema = z.object({
   day_to_day: z.array(z.string()).describe("3-5 short bullets: what you would actually spend your time on."),
   must_haves: z.array(z.string()).describe("Up to 6 truly required skills or experiences, short phrases."),
   nice_to_haves: z.array(z.string()).describe("Up to 5 optional or bonus items, short phrases."),
+  gaps_based_on_cv: z.boolean().describe("True only if a CV was provided and the gaps compare it to the ad."),
+  fit_summary: z
+    .string()
+    .nullable()
+    .describe("If a CV was provided: 1-2 sentences on how well it matches the role. Otherwise null."),
   likely_gaps: z
     .array(
       z.object({
-        requirement: z.string().describe("A requirement many applicants won't fully meet."),
-        tip: z.string().describe("One sentence on how an applicant could address or frame it."),
+        requirement: z.string().describe("A requirement the candidate (if CV given) or most applicants won't fully meet."),
+        tip: z.string().describe("One sentence on how to address or frame it."),
       }),
     )
     .describe("2-4 items."),

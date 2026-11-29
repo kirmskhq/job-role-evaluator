@@ -5,7 +5,7 @@ Paste a job ad (or a link to one) and get a clear, one-screen read:
 - **What the role really is**, in plain English
 - **What you'd actually do** day to day
 - **Key requirements**, split into must-haves and nice-to-haves
-- **Likely gaps**, with a tip for handling each one
+- **Gaps**, with a tip for each: measured against your CV if you paste one (optional), otherwise what applicants commonly lack
 - **Salary range**, taken from the ad or estimated, with a confidence label
 - **Questions to ask the employer**: anything vague or worrying in the ad, turned into friendly, professional questions
 
@@ -15,16 +15,28 @@ Visitors enter nothing but the ad. The AI call runs on the server with the owner
 
 ## Stack
 
-Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Claude API (structured outputs) · Vercel
+Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · any OpenAI-compatible LLM or the Claude API · Cloudflare Turnstile · Upstash Redis · Vercel
 
 ## How it works
 
 1. `src/app/api/evaluate/route.ts` takes `{ text }` or `{ url }`.
 2. Links are fetched server-side (`src/lib/fetch-ad.ts`). Private network addresses are blocked, and a schema.org `JobPosting` block is used when the page has one.
-3. The ad goes to Claude wrapped in `<job_ad>` tags and is treated as data, not instructions. The reply is validated against a Zod schema (`src/lib/schema.ts`), so the UI always gets a well-formed report.
-4. A simple per-visitor hourly limit protects the API key.
+3. The ad (and CV, if given) goes to the model wrapped in tags and is treated as data, not instructions (`src/lib/llm.ts`). The reply is validated against a Zod schema (`src/lib/schema.ts`); on an OpenAI-compatible provider a malformed reply gets one repair round.
+4. Nothing the user pastes is stored.
 
 Without an API key the app returns a built-in sample report, so you can run the UI locally with no setup.
+
+## Protecting the API key
+
+The key lives only in server environment variables. Every request passes three checks (`src/lib/guard.ts`):
+
+| Layer | What it stops | Setting |
+|---|---|---|
+| Cloudflare Turnstile | Scripts and bots | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` |
+| Per-visitor limit | One person hammering the app | `RATE_LIMIT_PER_HOUR` (default 10) |
+| Global daily cap | Any runaway bill, even if the others are bypassed | `DAILY_LIMIT` (default 200) |
+
+Counters are kept in Upstash Redis so they hold across all serverless instances. If the store is down, the app refuses requests rather than calling the model. Also set a monthly spend limit in your LLM provider's dashboard as a final backstop.
 
 ## Run locally
 
@@ -37,11 +49,13 @@ npm run dev
 ## Deploy on Vercel
 
 1. Import this repo at [vercel.com/new](https://vercel.com/new).
-2. Add the `ANTHROPIC_API_KEY` environment variable.
-3. Deploy.
+2. Add your provider settings (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, or `ANTHROPIC_API_KEY`). See `.env.example`.
+3. In the project's **Storage** tab, add **Upstash for Redis** (free tier). It sets the Redis variables for you.
+4. Create a free Turnstile widget in Cloudflare for your Vercel domain, and add its two keys.
+5. Redeploy.
 
 ## Roadmap
 
 - Report-quality evals in CI
-- Shared rate limiting and caching (Upstash Redis)
-- Optional CV upload for personal fit and gap analysis
+- Cache repeat reports for the same ad
+- CV file upload (PDF/DOCX)

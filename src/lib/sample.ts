@@ -42,6 +42,8 @@ export const SAMPLE_REPORT: Report = {
     "Stakeholder management across tech and compliance",
   ],
   nice_to_haves: ["Payments or fintech background", "Stripe, Adyen or open banking APIs"],
+  gaps_based_on_cv: false,
+  fit_summary: null,
   likely_gaps: [
     {
       requirement: "Payments domain experience",

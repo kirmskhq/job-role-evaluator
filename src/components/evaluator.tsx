@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowRight, Check, Copy, FileText, Link2, Loader2, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Copy, FileText, Link2, Loader2, Lock, RotateCcw, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ReportView, reportToMarkdown } from "@/components/report-view";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { Turnstile, TURNSTILE_SITE_KEY, type TurnstileHandle } from "@/components/turnstile";
 import { SAMPLE_AD } from "@/lib/sample";
 import type { Report } from "@/lib/schema";
 
@@ -23,6 +24,10 @@ export function Evaluator() {
   const [report, setReport] = useState<Report | null>(null);
   const [demo, setDemo] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [cv, setCv] = useState("");
+  const [cvOpen, setCvOpen] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
+  const turnstile = useRef<TurnstileHandle>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -32,7 +37,8 @@ export function Evaluator() {
     return () => clearInterval(id);
   }, [loading]);
 
-  const canSubmit = mode === "text" ? text.trim().length > 0 : url.trim().length > 0;
+  const hasInput = mode === "text" ? text.trim().length > 0 : url.trim().length > 0;
+  const canSubmit = hasInput && (!TURNSTILE_SITE_KEY || Boolean(token));
 
   async function submit() {
     setLoading(true);
@@ -42,7 +48,7 @@ export function Evaluator() {
       const res = await fetch("/api/evaluate", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(mode === "text" ? { text } : { url }),
+        body: JSON.stringify({ ...(mode === "text" ? { text } : { url }), cv: cv.trim() || undefined, token }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Something went wrong. Please try again.");
@@ -53,6 +59,7 @@ export function Evaluator() {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
+      turnstile.current?.reset(); // tokens are single-use
     }
   }
 
@@ -99,7 +106,7 @@ export function Evaluator() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Paste the full job description here…"
-              className="min-h-44 resize-y border-0 bg-transparent px-3 text-[15px] shadow-none focus-visible:ring-0"
+              className="min-h-44 max-h-96 overflow-y-auto resize-y border-0 bg-transparent px-3 text-[15px] shadow-none focus-visible:ring-0"
             />
           ) : (
             <div className="px-2 py-3">
@@ -118,6 +125,35 @@ export function Evaluator() {
           )}
         </div>
 
+        <div className="mx-1 mb-2 rounded-xl border border-dashed border-border bg-muted/30">
+          <button
+            type="button"
+            onClick={() => setCvOpen((o) => !o)}
+            aria-expanded={cvOpen}
+            className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm"
+          >
+            <span className="flex items-center gap-2 font-medium">
+              <UserRound className="size-4 text-brand" />
+              {cv.trim() ? "Your CV is added" : "Add your CV for a personal gap check"}
+              <span className="hidden font-normal text-muted-foreground sm:inline">(optional)</span>
+            </span>
+            <ChevronDown className={`size-4 text-muted-foreground transition-transform ${cvOpen ? "rotate-180" : ""}`} />
+          </button>
+          {cvOpen && (
+            <div className="px-3 pb-3">
+              <Textarea
+                value={cv}
+                onChange={(e) => setCv(e.target.value)}
+                placeholder="Paste your CV or a summary of your experience…"
+                className="min-h-32 bg-card text-sm"
+              />
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Lock className="size-3" /> Used only for this report. Nothing is saved.
+              </p>
+            </div>
+          )}
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 px-3 pb-1 pt-3">
           {mode === "text" ? (
             <button
@@ -126,9 +162,9 @@ export function Evaluator() {
             >
               Try an example
             </button>
-          ) : (
-            <span />
-          )}
+          ) : null}
+          <div className="ml-auto flex items-center gap-3">
+          <Turnstile ref={turnstile} onToken={setToken} />
           <Button
             onClick={submit}
             disabled={!canSubmit || loading}
@@ -138,6 +174,7 @@ export function Evaluator() {
             {loading ? "Evaluating…" : "Evaluate role"}
             {!loading && <ArrowRight className="size-4" />}
           </Button>
+          </div>
         </div>
       </div>
 

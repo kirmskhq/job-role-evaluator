@@ -1,68 +1,72 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { fetchAdText, FetchAdError } from "@/lib/fetch-ad";
-import { SYSTEM_PROMPT } from "@/lib/prompt";
-import { allow } from "@/lib/rate-limit";
+import { storeIsShared, takeQuota, verifyHuman } from "@/lib/guard";
+import { generateReport, LlmError, provider } from "@/lib/llm";
 import { SAMPLE_REPORT } from "@/lib/sample";
-import { ReportSchema } from "@/lib/schema";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const MAX_CHARS = 30_000;
-const Body = z.object({ text: z.string().optional(), url: z.string().optional() });
+const MAX_AD_CHARS = 30_000;
+const MAX_CV_CHARS = 15_000;
+const Body = z.object({
+  text: z.string().max(200_000).optional(),
+  url: z.string().max(2000).optional(),
+  cv: z.string().max(100_000).optional(),
+  token: z.string().max(4000).optional(),
+});
 
 function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
 }
 
+if (process.env.NODE_ENV === "production" && provider() && (!process.env.TURNSTILE_SECRET_KEY || !storeIsShared())) {
+  console.warn("[guard] Turnstile and/or Upstash are not configured: abuse protection is weaker than intended.");
+}
+
 export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail("Something went wrong with the request.", 400);
+  const { url, token } = parsed.data;
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  if (!allow(ip)) return fail("You've hit the hourly limit. Please try again a bit later.", 429);
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  if (!(await verifyHuman(token, ip))) {
+    return fail("Please complete the quick human check and try again.", 403);
+  }
 
   let adText = parsed.data.text?.trim() ?? "";
-  if (!adText && parsed.data.url) {
+  if (!adText && url) {
     try {
-      adText = await fetchAdText(parsed.data.url.trim());
+      adText = await fetchAdText(url.trim());
     } catch (e) {
       return fail(e instanceof FetchAdError ? e.message : "We couldn't open that link. Paste the ad text instead.", 422);
     }
   }
   if (adText.length < 80) return fail("Paste a bit more of the job ad so there's enough to work with.", 400);
-  adText = adText.slice(0, MAX_CHARS);
+  adText = adText.slice(0, MAX_AD_CHARS);
+  const cv = parsed.data.cv?.trim().slice(0, MAX_CV_CHARS) || undefined;
 
-  // No key configured (local preview): return the sample so the UI can be explored.
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return NextResponse.json({ report: SAMPLE_REPORT, demo: true });
+  // No provider configured (local preview): return the sample so the UI can be explored.
+  if (!provider()) return NextResponse.json({ report: SAMPLE_REPORT, demo: true });
+
+  try {
+    const quota = await takeQuota(ip);
+    if (quota === "visitor") return fail("You've reached the hourly limit. Please try again a bit later.", 429);
+    if (quota === "daily") return fail("We've hit today's limit for free reports. Please come back tomorrow.", 429);
+  } catch (e) {
+    console.error("[guard] quota store unavailable", e);
+    return fail("The service is busy right now. Please try again in a minute.", 503); // fail closed
   }
 
-  const client = new Anthropic();
   try {
-    const response = await client.beta.messages.parse({
-      model: process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5",
-      max_tokens: 8000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "low", format: betaZodOutputFormat(ReportSchema) },
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: `<job_ad>\n${adText}\n</job_ad>` }],
-    });
-    if (response.stop_reason === "refusal" || !response.parsed_output) {
-      return fail("We couldn't evaluate this ad. Try pasting the text again.", 502);
-    }
-    return NextResponse.json({ report: response.parsed_output });
+    const report = await generateReport(adText, cv);
+    return NextResponse.json({ report });
   } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) return fail("The service is busy right now. Please try again in a minute.", 503);
-    if (e instanceof Anthropic.AuthenticationError) {
-      console.error("Anthropic auth error: check ANTHROPIC_API_KEY");
-      return fail("The service isn't configured correctly yet.", 500);
-    }
-    console.error(e);
+    console.error("[llm]", e);
+    if (e instanceof LlmError && e.kind === "busy") return fail("The service is busy right now. Please try again in a minute.", 503);
+    if (e instanceof LlmError && e.kind === "config") return fail("The service isn't configured correctly yet.", 500);
+    if (e instanceof LlmError && e.kind === "bad_output") return fail("We couldn't evaluate this ad. Please try again.", 502);
     return fail("Something went wrong while evaluating the ad. Please try again.", 500);
   }
 }
