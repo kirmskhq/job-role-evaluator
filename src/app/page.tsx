@@ -23,7 +23,7 @@ export default function Home() {
           <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             See what a job ad really means
           </h1>
-          <p className="mt-4 text-lg text-muted-foreground text-pretty">
+          <p className="mt-4 text-lg text-foreground text-pretty">
             A fast breakdown of the job profile, plus insight into the likely salary range. See the real role,
             key requirements, likely gaps and smart questions to ask the employer, all on one screen.
           </p>
