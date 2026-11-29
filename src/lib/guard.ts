@@ -9,7 +9,14 @@
  * (fine for local dev, NOT safe in production).
  */
 
+import { createHash } from "node:crypto";
 import { redis, redisConfigured } from "./redis";
+
+/** IPs are never stored as-is: counters use a salted hash that expires within the hour. */
+function hashIp(ip: string): string {
+  const salt = process.env.RATE_LIMIT_SALT || "job-role-evaluator";
+  return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 24);
+}
 
 const memory = new Map<string, { n: number; exp: number }>();
 
@@ -55,7 +62,7 @@ export async function takeQuota(ip: string): Promise<LimitResult> {
   const hour = now.toISOString().slice(0, 13);
   const day = now.toISOString().slice(0, 10);
 
-  if ((await incr(`jre:ip:${ip}:${hour}`, 3600)) > perHour) return "visitor";
+  if ((await incr(`jre:ip:${hashIp(ip)}:${hour}`, 3600)) > perHour) return "visitor";
   if ((await incr(`jre:day:${day}`, 86_400)) > perDay) return "daily";
   return "ok";
 }

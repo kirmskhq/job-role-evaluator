@@ -26,6 +26,7 @@ export default function Terms() {
         <h2>Fair use</h2>
         <ul>
           <li>Only paste content you have the right to share. Don&apos;t paste other people&apos;s personal data.</li>
+          <li>You must be at least 16 to use the service.</li>
           <li>Don&apos;t use automated tools to send requests or try to get around the limits.</li>
           <li>We may limit or block use that looks abusive, and the service may change or stop at any time.</li>
         </ul>

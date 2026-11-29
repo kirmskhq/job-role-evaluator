@@ -39,6 +39,12 @@ The key lives only in server environment variables. Every request passes three c
 
 Counters are kept in Upstash Redis so they hold across all serverless instances. If the store is down, the app refuses requests rather than calling the model. Also set a monthly spend limit in your LLM provider's dashboard as a final backstop.
 
+## Privacy and GDPR
+
+The app is built to collect as little as possible: no accounts, no tracking cookies, no storage of ads or CVs, salted IP hashes that expire within an hour, and anonymous stats only. The [Privacy page](src/app/privacy/page.tsx) lists the providers, purposes, legal bases and retention. Before launch, set `NEXT_PUBLIC_CONTACT_EMAIL` and accept the data processing terms of your LLM provider, Vercel, Upstash and Cloudflare.
+
+*This is a good-faith setup, not legal advice. If the app grows or makes money, have a privacy professional review it.*
+
 ## Run locally
 
 ```bash

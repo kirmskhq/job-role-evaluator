@@ -3,56 +3,100 @@ import { LegalPage } from "@/components/legal-page";
 
 export const metadata: Metadata = { title: "Privacy · Job Role Evaluator" };
 
+const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+
 export default function Privacy() {
+  const contact = CONTACT ? (
+    <a href={`mailto:${CONTACT}`} className="text-brand underline underline-offset-4">
+      {CONTACT}
+    </a>
+  ) : (
+    <span>[contact email to be added]</span>
+  );
+
   return (
     <LegalPage title="Privacy notice" updated="29 November 2026">
       <section>
         <h2>The short version</h2>
         <p>
-          We don&apos;t store the job ads or CVs you paste, and we don&apos;t have accounts, cookies for tracking, or
-          ads. We keep a few anonymous statistics about the kinds of roles people look at.
+          We don&apos;t store the job ads or CVs you paste. There are no accounts, no advertising and no tracking
+          cookies. We keep a few anonymous statistics about the kinds of roles people look at.
         </p>
       </section>
+
       <section>
-        <h2>What happens to what you paste</h2>
+        <h2>Who is responsible</h2>
+        <p>This service is run by its owner as a personal project. For any privacy question or request, contact {contact}.</p>
+      </section>
+
+      <section>
+        <h2>What we process, why, and on what legal basis</h2>
         <ul>
-          <li>The ad text, or the page at the link you give, is sent to our AI provider to write your report.</li>
-          <li>If you add your CV, it is sent with the ad for this one report only. It is not saved by us.</li>
-          <li>The AI provider processes the text under its own terms and may keep it briefly for abuse monitoring.</li>
+          <li>
+            <strong>The ad and your CV (if you add one).</strong> Sent to our AI provider only to write the report you
+            asked for, then discarded. We don&apos;t save them. Basis: providing the service you requested (GDPR Art.
+            6(1)(b)). A CV contains personal data, so feel free to remove your name and contact details before pasting.
+          </li>
+          <li>
+            <strong>Your IP address, for abuse protection.</strong> Cloudflare Turnstile checks that you&apos;re human,
+            and we count requests using a salted, one-way hash of your IP that expires within an hour. Basis: our
+            legitimate interest in keeping the service available and its costs under control (Art. 6(1)(f)).
+          </li>
+          <li>
+            <strong>Anonymous statistics.</strong> After each report we save only coarse fields from the report: role
+            family, seniority, industry, the job&apos;s region, country and work mode, a salary band, whether a CV was
+            added, whether text or a link was used, the date, and the two-letter country code you&apos;re visiting
+            from. Nothing that identifies you is kept with them: no ad text, CV, name, contact details, IP address,
+            city or exact time. Basis: legitimate interest in understanding use and improving the tool (Art. 6(1)(f)).
+          </li>
         </ul>
       </section>
+
       <section>
-        <h2>Anonymous statistics we keep</h2>
-        <p>After each report we save only these coarse fields, taken from the report itself:</p>
+        <h2>How long we keep it</h2>
         <ul>
-          <li>role family (for example Product or Engineering), seniority and industry</li>
-          <li>where the job is (world region, country, and remote, hybrid or on-site)</li>
-          <li>the country you are visiting from, as a two-letter code from our host&apos;s network data (never your city or IP address)</li>
-          <li>a salary band (for example GBP 90k–100k)</li>
-          <li>whether a CV was added (yes/no), whether you pasted text or a link, and the date</li>
+          <li>Ad and CV text: not stored by us.</li>
+          <li>Hashed IP request counters: deleted automatically within 1 hour.</li>
+          <li>Anonymous statistics: kept while the project runs (the most recent 50,000 entries).</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Service providers we use</h2>
+        <ul>
+          <li>
+            <strong>Groq, Inc.</strong> (USA): runs the AI model that writes the report. It processes the ad and CV
+            under its own terms and data processing agreement.
+          </li>
+          <li>
+            <strong>Vercel Inc.</strong> (USA): hosting. It handles your request and may keep short-lived technical
+            logs.
+          </li>
+          <li>
+            <strong>Upstash</strong>: stores the request counters and anonymous statistics.
+          </li>
+          <li>
+            <strong>Cloudflare, Inc.</strong> (USA): Turnstile bot check, which processes your IP and browser signals.
+          </li>
         </ul>
         <p>
-          We never save the ad text, your CV, your name, contact details or IP address with these statistics. We use
-          them to understand which roles people look at and to improve the tool, and may publish aggregate figures.
+          Some of these providers are outside the EU/UK. Transfers rely on their standard safeguards, such as the EU
+          Standard Contractual Clauses or the EU-US Data Privacy Framework.
         </p>
       </section>
+
       <section>
-        <h2>Abuse protection</h2>
+        <h2>Your rights</h2>
         <p>
-          To protect the service from bots we use Cloudflare Turnstile, and we count requests per IP address for up to
-          one hour. Those counters expire automatically and are not linked to the statistics above.
+          Depending on where you live, you can ask to access, correct or delete personal data, object to processing,
+          and complain to your data protection authority. Because we don&apos;t keep your ad, CV or IP address, there
+          is usually nothing we can link back to you. Contact {contact} with any request.
         </p>
       </section>
+
       <section>
-        <h2>Services we use</h2>
-        <ul>
-          <li>Vercel (hosting), Upstash (counters and statistics), Cloudflare Turnstile (bot check)</li>
-          <li>An AI model provider that writes the report</li>
-        </ul>
-      </section>
-      <section>
-        <h2>Questions</h2>
-        <p>Open an issue on the project&apos;s GitHub page to ask a question or request a change.</p>
+        <h2>Changes</h2>
+        <p>If this notice changes, we&apos;ll update the date at the top of this page.</p>
       </section>
     </LegalPage>
   );
