@@ -26,6 +26,7 @@ export function Evaluator() {
   const [copied, setCopied] = useState(false);
   const [cv, setCv] = useState("");
   const [cvOpen, setCvOpen] = useState(false);
+  const [cvDrag, setCvDrag] = useState(false);
   const [cvReading, setCvReading] = useState(false);
   const [cvError, setCvError] = useState<string | null>(null);
   const [cvFileName, setCvFileName] = useState<string | null>(null);
@@ -184,39 +185,56 @@ export function Evaluator() {
             <span className="flex items-center gap-2 font-medium">
               <UserRound className="size-4 text-brand" />
               {cv.trim() ? "Your CV is added" : "Add your CV for a personal gap check"}
+              {!cv.trim() && (
+                <span className="hidden items-center gap-1 rounded-md border border-border bg-card px-1.5 py-0.5 text-xs font-normal text-foreground sm:inline-flex">
+                  <Upload className="size-3 text-brand" /> PDF, Word or paste
+                </span>
+              )}
               <span className="hidden font-normal text-muted-foreground sm:inline">(optional)</span>
             </span>
             <ChevronDown className={`size-4 text-muted-foreground transition-transform ${cvOpen ? "rotate-180" : ""}`} />
           </button>
           {cvOpen && (
             <div className="px-3 pb-3">
-              <div className="mb-2 flex flex-wrap items-center gap-2">
-                <input
-                  ref={fileInput}
-                  type="file"
-                  accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    e.target.value = "";
-                    if (f) void onCvFile(f);
-                  }}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={cvReading}
-                  onClick={() => fileInput.current?.click()}
-                  className="h-8 rounded-lg bg-card"
-                >
-                  {cvReading ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5 text-brand" />}
-                  {cvReading ? "Reading file…" : "Upload PDF or Word"}
-                </Button>
-                <span className="text-xs text-muted-foreground">
-                  {cvFileName ? `Loaded from ${cvFileName}. You can edit it below.` : "or paste it below (max 2 MB)"}
+              <input
+                ref={fileInput}
+                type="file"
+                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (f) void onCvFile(f);
+                }}
+              />
+              <button
+                type="button"
+                disabled={cvReading}
+                onClick={() => fileInput.current?.click()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setCvDrag(true);
+                }}
+                onDragLeave={() => setCvDrag(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setCvDrag(false);
+                  const f = e.dataTransfer.files?.[0];
+                  if (f) void onCvFile(f);
+                }}
+                className={`mb-2 flex w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-3 py-4 text-center transition-colors ${
+                  cvDrag ? "border-brand bg-brand-soft" : "border-brand/40 bg-card hover:border-brand hover:bg-brand-soft/60"
+                }`}
+              >
+                <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+                  {cvReading ? <Loader2 className="size-4 animate-spin text-brand" /> : <Upload className="size-4 text-brand" />}
+                  {cvReading ? "Reading file…" : cvFileName ? `Loaded from ${cvFileName}` : "Upload your CV (PDF or Word)"}
                 </span>
-              </div>
+                <span className="text-xs text-muted-foreground">
+                  {cvFileName ? "Click to choose another file. You can edit the text below." : "Click or drop a file here, up to 2 MB"}
+                </span>
+              </button>
+              <p className="mb-2 text-center text-xs text-muted-foreground">or paste it below</p>
               {cvError && <p className="mb-2 text-xs text-amber-700">{cvError}</p>}
               <Textarea
                 value={cv}
