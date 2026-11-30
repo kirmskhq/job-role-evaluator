@@ -21,7 +21,22 @@ const LABELS: Record<(typeof STAT_FIELDS)[number], string> = {
 
 export default async function Stats({ searchParams }: { searchParams: Promise<{ key?: string }> }) {
   const { key } = await searchParams;
-  if (!process.env.STATS_KEY || key !== process.env.STATS_KEY) notFound();
+  const expected = process.env.STATS_KEY?.trim();
+  if (!expected) notFound(); // stats page switched off
+  const given = (key ?? "").trim();
+  // "+" in a URL is read as a space, so accept either form.
+  if (given !== expected && given.replace(/ /g, "+") !== expected) {
+    return (
+      <LegalPage title="Usage stats" updated="">
+        <p>
+          {given ? "That key doesn't match." : "Add your key to the address:"} The link should look like{" "}
+          <code className="rounded bg-muted px-1.5 py-0.5 text-sm">/stats?key=YOUR_STATS_KEY</code>. If your key has
+          symbols such as #, &amp; or %, it&apos;s easiest to change it to letters and numbers only in Vercel, then
+          redeploy.
+        </p>
+      </LegalPage>
+    );
+  }
   const stats = await readStats();
 
   return (
