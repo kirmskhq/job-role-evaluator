@@ -1,17 +1,29 @@
 # Job Role Evaluator
 
-Paste a job ad (or a link to one) and get a clear, one-screen read:
+Paste a job ad (or a link to one) and get a clear, one-screen read that tells you what the ad doesn't say outright:
 
-- **What the role really is**, in plain English
-- **What you'd actually do** day to day
-- **Key requirements**, split into must-haves and nice-to-haves
+- **Verdict and summary**: what the role really is, who it suits, and the likely company stage
+- **Reading between the lines**: phrases from the job ad and what they most likely mean in practice
+- **What will really be checked**, and what's listed but probably flexible
 - **Gaps**, with a tip for each: measured against your CV if you paste one (optional), otherwise what applicants commonly lack
-- **Salary range**, taken from the ad or estimated, with a confidence label
-- **Questions to ask the employer**: anything vague or worrying in the ad, turned into friendly, professional questions
+- **Salary**: yearly and monthly gross range, from the job ad or estimated, and how it compares with the market
+- **Questions to ask the employer**: anything vague or worrying, turned into friendly, professional questions
 
-Visitors enter nothing but the ad. The AI call runs on the server with the owner's API key.
+Visitors enter nothing but the job ad. The AI call runs on the server with the owner's API key.
 
 ![Screenshot](docs/screenshot.png)
+
+## Why this exists
+
+Job ads are written to attract, not to inform. Job seekers skim dozens a week and still miss the essentials: the real scope, what the team actually expects, and whether the pay is fair. This tool gives that read in seconds.
+
+**What makes it different**
+
+- **Versus pasting into a chatbot:** no prompt to write and no back-and-forth. You get the same structured, one-screen report every time, focused on interpretation rather than a rewording of the job ad.
+- **Versus CV keyword scanners (ATS matchers):** it isn't about tuning your CV to pass a filter. It's about understanding the role before you invest time in applying.
+- **Versus salary sites:** it works on any job ad, including niche roles, small companies and non-English ads, and gives an instant salary estimate with a market comparison. The estimate is an AI judgement from the title, level and location, not survey data, and the report says so.
+- **Candidate-friendly by design:** concerns are framed as polite questions to ask the employer, so you can raise them in an interview without sounding hostile.
+- **Private by default:** no sign-up, nothing pasted is stored, and CV-based reports are never saved.
 
 ## Stack
 
