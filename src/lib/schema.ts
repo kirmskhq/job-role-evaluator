@@ -19,17 +19,39 @@ export const ReportSchema = z.object({
     ),
   work_mode: z.string().describe("One of: Remote, Hybrid, On-site, Unknown."),
   employment_type: z.string().nullable().describe("Full-time, contract, part-time, etc. Null if unclear."),
+  verdict: z
+    .string()
+    .describe("One honest sentence (max ~20 words): what kind of job this really is and who it suits. Not a restatement of the title."),
   summary: z
     .string()
-    .describe("2-3 plain-English sentences: what this role really is, past the buzzwords. No hype."),
-  day_to_day: z.array(z.string()).describe("3-5 short bullets: what you would actually spend your time on."),
-  must_haves: z.array(z.string()).describe("Up to 6 truly required skills or experiences, short phrases."),
-  nice_to_haves: z.array(z.string()).describe("Up to 5 optional or bonus items, short phrases."),
+    .describe(
+      "2-3 sentences of interpretation the reader can't get by skimming the ad: real scope, pressure points, what success likely means. Never paraphrase the ad's own wording.",
+    ),
+  company_stage: z
+    .string()
+    .nullable()
+    .describe("Best inference of company stage/size and team setup, e.g. 'Growth-stage startup, small product team'. Null if no signals."),
+  reading_between_the_lines: z
+    .array(
+      z.object({
+        signal: z.string().describe("A short quote or paraphrase from the ad (max ~8 words)."),
+        meaning: z.string().describe("What it most likely means in practice, one sentence. Neutral, not cynical."),
+      }),
+    )
+    .describe("3-5 items: implied workload, hidden expectations, scope, culture or stage signals that aren't spelled out."),
+  must_haves: z
+    .array(z.string())
+    .describe("Up to 5 requirements that will actually filter candidates (often fewer than the ad lists), short phrases."),
+  nice_to_haves: z.array(z.string()).describe("Up to 4 items that are listed but probably negotiable, short phrases."),
   gaps_based_on_cv: z.boolean().describe("True only if a CV was provided and the gaps compare it to the ad."),
   fit_summary: z
     .string()
     .nullable()
     .describe("If a CV was provided: 1-2 sentences on how well it matches the role. Otherwise null."),
+  fit_level: z
+    .enum(["Strong match", "Partial match", "Stretch"])
+    .nullable()
+    .describe("If a CV was provided: how well it matches the must-haves. Otherwise null."),
   likely_gaps: z
     .array(
       z.object({
@@ -45,6 +67,9 @@ export const ReportSchema = z.object({
     currency: z.string().describe("ISO 4217 code, e.g. USD, EUR, GBP."),
     confidence: z.enum(["low", "medium", "high"]),
     basis: z.string().describe("One sentence: what the estimate is based on (stated range, title, level, location)."),
+    market_note: z
+      .string()
+      .describe("One sentence placing this pay against the typical market for the role and location (below / around / above), with the reason."),
   }),
   questions_to_ask: z
     .array(

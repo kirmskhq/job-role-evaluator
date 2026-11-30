@@ -32,13 +32,27 @@ export const SAMPLE_REPORT: Report = {
   region: "Europe",
   work_mode: "Hybrid",
   employment_type: "Full-time",
+  verdict: "A genuine senior PM role with real ownership of money flows, best for someone who enjoys regulated, detail-heavy products.",
   summary:
-    "You'd own the money-movement part of the product: how small businesses take card payments at checkout and get paid out. It's a hands-on PM role across two engineering squads, with real regulatory work alongside the usual discovery and experiments.",
-  day_to_day: [
-    "Setting and defending the roadmap for checkout, payouts and reconciliation",
-    "Weekly merchant interviews and turning them into prioritised bets",
-    "Running A/B tests and tracking conversion and payout metrics",
-    "Working through PSD2 / SCA requirements with Compliance",
+    "Checkout and payouts are where revenue and trust are won or lost, so expect close scrutiny from leadership and little room for sloppy launches. Working with Compliance on PSD2 / SCA means part of the job is slow, careful negotiation rather than fast experiments. Success in year one probably looks like measurably higher checkout conversion without new compliance issues.",
+  company_stage: "Growth-stage fintech (40,000 customers), likely Series B or C, with two product squads",
+  reading_between_the_lines: [
+    {
+      signal: "Wear many hats, fast-paced",
+      meaning: "The team is lean, so expect to cover analytics, support escalations or project management at times.",
+    },
+    {
+      signal: "Partner with Compliance on PSD2 / SCA",
+      meaning: "Regulation will shape the roadmap; some quarters will be spent on mandatory work rather than growth bets.",
+    },
+    {
+      signal: "Talk to merchants every week",
+      meaning: "Discovery is taken seriously here, which is good, but you will own setting up that rhythm yourself.",
+    },
+    {
+      signal: "Competitive salary, no numbers",
+      meaning: "Pay is negotiable; come with a target based on the market range below.",
+    },
   ],
   must_haves: [
     "5+ years in product management",
@@ -49,6 +63,7 @@ export const SAMPLE_REPORT: Report = {
   nice_to_haves: ["Payments or fintech background", "Stripe, Adyen or open banking APIs"],
   gaps_based_on_cv: false,
   fit_summary: null,
+  fit_level: null,
   likely_gaps: [
     {
       requirement: "Payments domain experience",
@@ -69,6 +84,7 @@ export const SAMPLE_REPORT: Report = {
     high: 110000,
     currency: "GBP",
     confidence: "medium",
+    market_note: "Around the London market for senior fintech PMs; equity could lift total pay above it.",
     basis: "Typical base pay for senior PMs at growth-stage London fintechs; the job ad only says \"competitive\".",
   },
   questions_to_ask: [
