@@ -67,7 +67,7 @@ export function Evaluator() {
       const res = await fetch("/api/evaluate", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...(mode === "text" ? { text } : { url }), cv: cv.trim() || undefined, token }),
+        body: JSON.stringify({ ...(mode === "text" ? { text } : { url }), cv: cv.trim() || undefined, token: token ?? undefined }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Something went wrong. Please try again.");

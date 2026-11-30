@@ -15,7 +15,7 @@ const Body = z.object({
   text: z.string().max(200_000).optional(),
   url: z.string().max(2000).optional(),
   cv: z.string().max(100_000).optional(),
-  token: z.string().max(4000).optional(),
+  token: z.string().max(4000).nullish(),
 });
 
 function fail(message: string, status: number) {
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   const { url, token } = parsed.data;
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (!(await verifyHuman(token, ip))) {
+  if (!(await verifyHuman(token ?? undefined, ip))) {
     return fail("Please complete the quick human check and try again.", 403);
   }
 

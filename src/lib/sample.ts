@@ -69,12 +69,12 @@ export const SAMPLE_REPORT: Report = {
     high: 110000,
     currency: "GBP",
     confidence: "medium",
-    basis: "Typical base pay for senior PMs at growth-stage London fintechs; the ad only says \"competitive\".",
+    basis: "Typical base pay for senior PMs at growth-stage London fintechs; the job ad only says \"competitive\".",
   },
   questions_to_ask: [
     {
       question: "Could you share the salary range for this role, and how equity is structured?",
-      why: "The ad says \"competitive\" without numbers.",
+      why: "The job ad says \"competitive\" without numbers.",
     },
     {
       question: "How do priorities get set between the two squads, and who has the final call?",

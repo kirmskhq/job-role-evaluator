@@ -45,7 +45,7 @@ function Section({
 
 function Bullets({ items }: { items: string[] }) {
   return (
-    <ul className="space-y-2 text-sm leading-relaxed text-muted-foreground">
+    <ul className="space-y-2 text-sm leading-relaxed text-foreground">
       {items.map((item) => (
         <li key={item} className="flex gap-2">
           <CircleDot className="mt-1 size-3 shrink-0 text-brand/70" />
@@ -84,7 +84,7 @@ export function ReportView({ report }: { report: Report }) {
           ))}
         </div>
         <h2 className="mt-2 text-2xl font-semibold tracking-tight text-balance">{report.role_title}</h2>
-        <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-muted-foreground text-pretty">{report.summary}</p>
+        <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-foreground text-pretty">{report.summary}</p>
       </section>
 
       <Section icon={<Target className="size-4" />} title="What you'd actually do" className="md:col-span-3">
@@ -108,7 +108,7 @@ export function ReportView({ report }: { report: Report }) {
             </Badge>
           )}
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{salary.basis}</p>
+        <p className="mt-3 text-sm leading-relaxed text-foreground">{salary.basis}</p>
       </Section>
 
       <Section icon={<CheckCircle2 className="size-4" />} title="Key requirements" className="md:col-span-3">
@@ -146,7 +146,7 @@ export function ReportView({ report }: { report: Report }) {
           {report.likely_gaps.map((g) => (
             <li key={g.requirement} className="text-sm">
               <div className="font-medium text-foreground">{g.requirement}</div>
-              <div className="leading-relaxed text-muted-foreground">{g.tip}</div>
+              <div className="leading-relaxed text-foreground">{g.tip}</div>
             </li>
           ))}
         </ul>
@@ -165,7 +165,7 @@ export function ReportView({ report }: { report: Report }) {
               </span>
               <div>
                 <div className="font-medium leading-snug text-foreground">{q.question}</div>
-                <div className="mt-0.5 leading-relaxed text-muted-foreground">{q.why}</div>
+                <div className="mt-0.5 leading-relaxed text-foreground">{q.why}</div>
               </div>
             </li>
           ))}
@@ -176,7 +176,7 @@ export function ReportView({ report }: { report: Report }) {
         {report.positives.length ? (
           <Bullets items={report.positives} />
         ) : (
-          <p className="text-sm text-muted-foreground">Nothing stands out yet. Worth asking about.</p>
+          <p className="text-sm text-foreground">Nothing stands out yet. Worth asking about.</p>
         )}
       </Section>
     </div>
