@@ -97,7 +97,13 @@ export function ReportView({ report }: { report: Report }) {
           <span className="px-1.5 text-muted-foreground/60">–</span>
           {formatMoney(salary.high, salary.currency)}
         </div>
-        <div className="mt-1 text-xs text-muted-foreground">per year, before tax</div>
+        <div className="mt-1 text-xs text-muted-foreground">per year, gross</div>
+        <div className="mt-2 text-lg font-medium tabular-nums">
+          {formatMoney(salary.low / 12, salary.currency)}
+          <span className="px-1 text-muted-foreground/60">–</span>
+          {formatMoney(salary.high / 12, salary.currency)}
+          <span className="ml-1.5 text-xs font-normal text-muted-foreground">per month, gross</span>
+        </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Badge variant={salary.stated_in_ad ? "default" : "outline"} className="rounded-full">
             {salary.stated_in_ad ? "Stated in the job ad" : "Not in the job ad"}
@@ -194,7 +200,7 @@ export function reportToMarkdown(r: Report): string {
     ...r.day_to_day.map((x) => `- ${x}`),
     "",
     "## Salary",
-    `${formatMoney(r.salary.low, r.salary.currency)} – ${formatMoney(r.salary.high, r.salary.currency)} per year, before tax (${r.salary.stated_in_ad ? "stated in the job ad" : "estimate"}). ${r.salary.basis}`,
+    `${formatMoney(r.salary.low, r.salary.currency)} – ${formatMoney(r.salary.high, r.salary.currency)} per year gross (${formatMoney(r.salary.low / 12, r.salary.currency)} – ${formatMoney(r.salary.high / 12, r.salary.currency)} per month) (${r.salary.stated_in_ad ? "stated in the job ad" : "estimate"}). ${r.salary.basis}`,
     "",
     "## Must have",
     ...r.must_haves.map((x) => `- ${x}`),
