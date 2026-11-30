@@ -13,17 +13,37 @@ Visitors enter nothing but the job ad. The AI call runs on the server with the o
 
 ![Screenshot](docs/screenshot.png)
 
-## Why this exists
+## Product thinking
 
-Job ads are written to sell, not to inform. Candidates skim dozens a week and still miss what matters: the real scope, the hidden expectations, and whether the pay is competitive. Job Role Evaluator gives you that read in seconds.
+### Problem
+Job ads are written to sell, not to inform. Candidates skim dozens a week and still miss what matters: the real scope, the unwritten expectations, and whether the pay is competitive. Getting that read today means experience, insider contacts, or an hour of research per role.
 
-### How it's different
+### Who it's for
+Active job seekers screening many roles a week, career switchers who can't yet decode a new field's jargon, and anyone preparing for a first interview who wants sharp questions to ask.
 
-- **vs. a general-purpose chatbot:** zero prompting, no back-and-forth. Same structured, one-screen report every time, built to interpret the ad, not paraphrase it.
-- **vs. ATS / CV keyword matchers:** not about gaming a filter. It's about understanding the role before you spend time applying.
-- **vs. salary databases:** works on any ad, including niche roles, small companies and non-English postings, with an instant estimate and market comparison. It's a model estimate based on title, level and location, not survey data, and the report labels it that way.
-- **Candidate-safe framing:** concerns become polite questions you can raise in an interview without sounding adversarial.
-- **Private by default:** no sign-up, nothing you paste is stored, and CV-based reports are never cached.
+### Alternatives, and where they fall short
+| Option | Gap |
+|---|---|
+| General-purpose chatbot | Needs a good prompt every time; output varies and tends to paraphrase the ad |
+| ATS / CV keyword matchers | Optimise your CV for a filter; don't help you judge the role |
+| Salary databases | Thin coverage for niche roles, small companies and non-English markets |
+
+### Key decisions
+- **Zero-friction input.** Paste text or a link, nothing else. No sign-up, no prompt. Time to value is one click.
+- **Interpret, don't summarise.** The model is told the reader has already seen the ad; every section must add something the ad doesn't say. Sections that only restated the ad were cut.
+- **Structured output.** A fixed schema means a consistent, scannable report and makes quality testable.
+- **Candidate-safe framing.** Concerns become polite interview questions, never "red flags", so users can act on them.
+- **Honest about uncertainty.** Salary is labelled as stated or estimated, with a confidence level and a market comparison.
+- **Privacy by design.** Nothing pasted is stored; CV-based reports are never cached; analytics are anonymous, coarse fields only.
+- **Cost guardrails for a free product.** Bot check, per-visitor and global daily caps, and a 7-day cache for repeat ads keep spend predictable.
+
+### Measuring success
+Reports per day and repeat-ad cache hits (demand), share of reports with a CV (depth of engagement), and the role, region and salary-band mix (who it's actually serving). All of it comes from the anonymous stats page and cookieless page analytics.
+
+### What's next
+- Report-quality evals in CI, so prompt or model changes can't quietly degrade output
+- CV file upload (PDF/DOCX)
+- Localised UI labels for non-English reports
 
 ## Stack
 
@@ -73,8 +93,3 @@ npm run dev
 3. In the project's **Storage** tab, add **Upstash for Redis** (free tier). It sets the Redis variables for you.
 4. Create a free Turnstile widget in Cloudflare for your Vercel domain, and add its two keys.
 5. Redeploy.
-
-## Roadmap
-
-- Report-quality evals in CI
-- CV file upload (PDF/DOCX)
