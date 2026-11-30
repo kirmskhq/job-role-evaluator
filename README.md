@@ -15,15 +15,15 @@ Visitors enter nothing but the job ad. The AI call runs on the server with the o
 
 ## Why this exists
 
-Job ads are written to attract, not to inform. Job seekers skim dozens a week and still miss the essentials: the real scope, what the team actually expects, and whether the pay is fair. This tool gives that read in seconds.
+Job ads are written to sell, not to inform. Candidates skim dozens a week and still miss what matters: the real scope, the hidden expectations, and whether the pay is competitive. Job Role Evaluator gives you that read in seconds.
 
-**What makes it different**
+### How it's different
 
-- **Versus pasting into a chatbot:** no prompt to write and no back-and-forth. You get the same structured, one-screen report every time, focused on interpretation rather than a rewording of the job ad.
-- **Versus CV keyword scanners (ATS matchers):** it isn't about tuning your CV to pass a filter. It's about understanding the role before you invest time in applying.
-- **Versus salary sites:** it works on any job ad, including niche roles, small companies and non-English ads, and gives an instant salary estimate with a market comparison. The estimate is an AI judgement from the title, level and location, not survey data, and the report says so.
-- **Candidate-friendly by design:** concerns are framed as polite questions to ask the employer, so you can raise them in an interview without sounding hostile.
-- **Private by default:** no sign-up, nothing pasted is stored, and CV-based reports are never saved.
+- **vs. a general-purpose chatbot:** zero prompting, no back-and-forth. Same structured, one-screen report every time, built to interpret the ad, not paraphrase it.
+- **vs. ATS / CV keyword matchers:** not about gaming a filter. It's about understanding the role before you spend time applying.
+- **vs. salary databases:** works on any ad, including niche roles, small companies and non-English postings, with an instant estimate and market comparison. It's a model estimate based on title, level and location, not survey data, and the report labels it that way.
+- **Candidate-safe framing:** concerns become polite questions you can raise in an interview without sounding adversarial.
+- **Private by default:** no sign-up, nothing you paste is stored, and CV-based reports are never cached.
 
 ## Stack
 
