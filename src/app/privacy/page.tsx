@@ -53,6 +53,15 @@ export default function Privacy() {
       </section>
 
       <section>
+        <h2>Page-view analytics</h2>
+        <p>
+          We use Vercel Web Analytics to count page views and see which pages, countries and device types visit. It
+          uses no cookies and doesn&apos;t identify or track you across sites; visitors are counted using a hash that
+          resets every day. Basis: legitimate interest in understanding how the site is used (Art. 6(1)(f)).
+        </p>
+      </section>
+
+      <section>
         <h2>How long we keep it</h2>
         <ul>
           <li>Job ad and CV text: not stored by us.</li>
@@ -69,8 +78,8 @@ export default function Privacy() {
             under its own terms and data processing agreement.
           </li>
           <li>
-            <strong>Vercel Inc.</strong> (USA): hosting. It handles your request and may keep short-lived technical
-            logs.
+            <strong>Vercel Inc.</strong> (USA): hosting and cookieless page-view analytics. It handles your request
+            and may keep short-lived technical logs.
           </li>
           <li>
             <strong>Upstash</strong>: stores the request counters and anonymous statistics.
