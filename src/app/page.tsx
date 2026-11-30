@@ -20,6 +20,10 @@ export default function Home() {
 
       <main className="relative mx-auto max-w-5xl px-4 pb-20 pt-6 sm:px-6 sm:pt-12">
         <div className="mx-auto mb-8 max-w-2xl text-center">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand-soft px-3 py-1 text-sm font-medium text-brand">
+            <span className="size-1.5 rounded-full bg-brand" />
+            Free during early access
+          </div>
           <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             See what a job ad really means
           </h1>
