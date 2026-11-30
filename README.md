@@ -15,7 +15,7 @@ Visitors enter nothing but the ad. The AI call runs on the server with the owner
 
 ## Stack
 
-Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Groq (GPT-OSS 120B) or any OpenAI-compatible LLM, or the Claude API · Cloudflare Turnstile · Upstash Redis · Vercel
+Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · LLM (any OpenAI-compatible API, or the Claude API) · Cloudflare Turnstile · Upstash Redis · Vercel
 
 ## How it works
 
@@ -57,7 +57,7 @@ npm run dev
 ## Deploy on Vercel
 
 1. Import this repo at [vercel.com/new](https://vercel.com/new).
-2. Add `LLM_API_KEY` (a Groq key; see `.env.example` to use another provider) and a random `STATS_KEY`.
+2. Add `LLM_API_KEY` (your LLM provider's key; see `.env.example` to choose the provider and model) and a random `STATS_KEY`.
 3. In the project's **Storage** tab, add **Upstash for Redis** (free tier). It sets the Redis variables for you.
 4. Create a free Turnstile widget in Cloudflare for your Vercel domain, and add its two keys.
 5. Redeploy.
