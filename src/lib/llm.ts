@@ -26,6 +26,13 @@ const modelName = () => process.env.LLM_MODEL || DEFAULT_MODEL;
  * - "anthropic": Claude API. Needs ANTHROPIC_API_KEY.
  * Default: "openai" when LLM_API_KEY is set, else "anthropic" when ANTHROPIC_API_KEY is set.
  */
+/** Identifies the model in use (for cache keys). */
+export function activeModel(): string {
+  return provider() === "anthropic"
+    ? `anthropic:${process.env.ANTHROPIC_MODEL || "claude-opus-5-5"}`
+    : `${baseUrl()}:${modelName()}`;
+}
+
 export function provider(): "openai" | "anthropic" | null {
   const p = process.env.LLM_PROVIDER?.toLowerCase();
   if (p === "openai" || p === "anthropic") return p;

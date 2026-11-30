@@ -53,6 +53,15 @@ export default function Privacy() {
       </section>
 
       <section>
+        <h2>Saved reports for public job ads</h2>
+        <p>
+          When a report is made without a CV, we save the finished report for up to 7 days so the same job ad
+          doesn&apos;t have to be processed again. It is filed under a one-way code made from the job ad text; the job
+          ad text itself isn&apos;t saved. Reports made with a CV are personal and are never saved.
+        </p>
+      </section>
+
+      <section>
         <h2>Page-view analytics</h2>
         <p>
           We use Vercel Web Analytics to count page views and see which pages, countries and device types visit. It
@@ -66,6 +75,7 @@ export default function Privacy() {
         <ul>
           <li>Job ad and CV text: not stored by us.</li>
           <li>Hashed IP request counters: deleted automatically within 1 hour.</li>
+          <li>Saved reports for job ads without a CV: deleted automatically after 7 days.</li>
           <li>Anonymous statistics: kept while the project runs (the most recent 50,000 entries).</li>
         </ul>
       </section>
@@ -82,7 +92,7 @@ export default function Privacy() {
             and may keep short-lived technical logs.
           </li>
           <li>
-            <strong>Upstash</strong>: stores the request counters and anonymous statistics.
+            <strong>Upstash</strong>: stores the request counters, saved reports and anonymous statistics.
           </li>
           <li>
             <strong>Cloudflare, Inc.</strong> (USA): Turnstile bot check, which processes your IP and browser signals.

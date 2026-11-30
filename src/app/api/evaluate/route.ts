@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { fetchAdText, FetchAdError } from "@/lib/fetch-ad";
 import { storeIsShared, takeQuota, verifyHuman } from "@/lib/guard";
-import { generateReport, LlmError, provider } from "@/lib/llm";
+import { getCached, setCached, cacheKey } from "@/lib/cache";
+import { activeModel, generateReport, LlmError, provider } from "@/lib/llm";
 import { SAMPLE_REPORT } from "@/lib/sample";
 import { recordEvent, toEvent } from "@/lib/stats";
 
@@ -51,6 +52,18 @@ export async function POST(req: Request) {
   // No provider configured (local preview): return the sample so the UI can be explored.
   if (!provider()) return NextResponse.json({ report: SAMPLE_REPORT, demo: true });
 
+  const source = parsed.data.text?.trim() ? "text" : "url";
+  // Same public job ad seen recently? Serve the saved report: no model call, no quota used.
+  // Reports with a CV are personal and never cached.
+  const key = cv ? null : cacheKey(adText, activeModel());
+  if (key) {
+    const cached = await getCached(key);
+    if (cached) {
+      await recordEvent(toEvent(cached, false, source, req.headers.get("x-vercel-ip-country")));
+      return NextResponse.json({ report: cached, cached: true });
+    }
+  }
+
   try {
     const quota = await takeQuota(ip);
     if (quota === "visitor") return fail("You've reached the hourly limit. Please try again a bit later.", 429);
@@ -62,7 +75,8 @@ export async function POST(req: Request) {
 
   try {
     const report = await generateReport(adText, cv);
-    await recordEvent(toEvent(report, Boolean(cv), parsed.data.text?.trim() ? "text" : "url", req.headers.get("x-vercel-ip-country")));
+    if (key) await setCached(key, report);
+    await recordEvent(toEvent(report, Boolean(cv), source, req.headers.get("x-vercel-ip-country")));
     return NextResponse.json({ report });
   } catch (e) {
     console.error("[llm]", e);
