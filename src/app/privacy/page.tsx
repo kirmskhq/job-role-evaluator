@@ -35,7 +35,7 @@ export default function Privacy() {
           <li>
             <strong>The job ad and your CV (if you add one).</strong> Sent to our AI provider only to write the report you
             asked for, then discarded. We don&apos;t save them. Basis: providing the service you requested (GDPR Art.
-            6(1)(b)). A CV contains personal data, so feel free to remove your name and contact details before pasting.
+            6(1)(b)). If you upload a CV file (PDF or Word), it is read on your own device and only its text is used; the file itself is never uploaded. A CV contains personal data, so feel free to remove your name and contact details first.
           </li>
           <li>
             <strong>Your IP address, for abuse protection.</strong> Cloudflare Turnstile checks that you&apos;re human,

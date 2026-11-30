@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, ChevronDown, Copy, FileText, Link2, Loader2, Lock, RotateCcw, Sparkles, UserRound } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Copy, FileText, Link2, Loader2, Lock, RotateCcw, Sparkles, Upload, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ReportView, reportToMarkdown } from "@/components/report-view";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,24 @@ export function Evaluator() {
   const [copied, setCopied] = useState(false);
   const [cv, setCv] = useState("");
   const [cvOpen, setCvOpen] = useState(false);
+  const [cvReading, setCvReading] = useState(false);
+  const [cvError, setCvError] = useState<string | null>(null);
+  const [cvFileName, setCvFileName] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  async function onCvFile(file: File) {
+    setCvError(null);
+    setCvReading(true);
+    try {
+      const { readCvFile } = await import("@/lib/cv-file");
+      setCv(await readCvFile(file));
+      setCvFileName(file.name);
+    } catch (e) {
+      setCvError(e instanceof Error ? e.message : "We couldn't read that file. Paste the text instead.");
+    } finally {
+      setCvReading(false);
+    }
+  }
   const [token, setToken] = useState<string | null>(null);
   const turnstile = useRef<TurnstileHandle>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -172,14 +190,43 @@ export function Evaluator() {
           </button>
           {cvOpen && (
             <div className="px-3 pb-3">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) void onCvFile(f);
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={cvReading}
+                  onClick={() => fileInput.current?.click()}
+                  className="h-8 rounded-lg bg-card"
+                >
+                  {cvReading ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5 text-brand" />}
+                  {cvReading ? "Reading file…" : "Upload PDF or Word"}
+                </Button>
+                <span className="text-xs text-muted-foreground">
+                  {cvFileName ? `Loaded from ${cvFileName}. You can edit it below.` : "or paste it below (max 2 MB)"}
+                </span>
+              </div>
+              {cvError && <p className="mb-2 text-xs text-amber-700">{cvError}</p>}
               <Textarea
                 value={cv}
-                onChange={(e) => setCv(e.target.value)}
+                onChange={(e) => setCv(e.target.value.slice(0, 15_000))}
                 placeholder="Paste your CV or a summary of your experience…"
-                className="min-h-32 bg-card text-sm"
+                className="max-h-72 min-h-32 overflow-y-auto bg-card text-sm"
               />
               <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Lock className="size-3" /> Used only for this report. Nothing is saved.
+                <Lock className="size-3" /> Files are read on your device. Only the text is used, for this report only.
+                Nothing is saved.
               </p>
             </div>
           )}

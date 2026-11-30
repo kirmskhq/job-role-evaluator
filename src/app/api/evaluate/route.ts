@@ -10,12 +10,13 @@ import { recordEvent, toEvent } from "@/lib/stats";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+const MAX_BODY_BYTES = 100_000; // whole request; anything bigger is rejected before parsing
 const MAX_AD_CHARS = 30_000;
-const MAX_CV_CHARS = 15_000;
+const MAX_CV_CHARS = 20_000;
 const Body = z.object({
-  text: z.string().max(200_000).optional(),
+  text: z.string().max(60_000).optional(),
   url: z.string().max(2000).optional(),
-  cv: z.string().max(100_000).optional(),
+  cv: z.string().max(MAX_CV_CHARS).optional(),
   token: z.string().max(4000).nullish(),
 });
 
@@ -28,8 +29,15 @@ if (process.env.NODE_ENV === "production" && provider() && (!process.env.TURNSTI
 }
 
 export async function POST(req: Request) {
-  const parsed = Body.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return fail("Something went wrong with the request.", 400);
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return fail("That's too much text.", 413);
+  const raw = await req.text().catch(() => "");
+  if (raw.length > MAX_BODY_BYTES) return fail("That's too much text.", 413);
+  let json: unknown = null;
+  try {
+    json = JSON.parse(raw);
+  } catch {}
+  const parsed = Body.safeParse(json);
+  if (!parsed.success) return fail("That's too much text, or the request was malformed.", 400);
   const { url, token } = parsed.data;
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
@@ -47,7 +55,7 @@ export async function POST(req: Request) {
   }
   if (adText.length < 80) return fail("Paste a bit more of the job ad so there's enough to work with.", 400);
   adText = adText.slice(0, MAX_AD_CHARS);
-  const cv = parsed.data.cv?.trim().slice(0, MAX_CV_CHARS) || undefined;
+  const cv = parsed.data.cv?.trim() || undefined;
 
   // No provider configured (local preview): return the sample so the UI can be explored.
   if (!provider()) return NextResponse.json({ report: SAMPLE_REPORT, demo: true });
