@@ -4,7 +4,7 @@ import net from "node:net";
 const MAX_BYTES = 2_000_000;
 const TIMEOUT_MS = 8000;
 
-function isPrivateIp(ip: string): boolean {
+export function isPrivateIp(ip: string): boolean {
   if (net.isIPv4(ip)) {
     const [a, b] = ip.split(".").map(Number);
     return (
