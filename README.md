@@ -46,12 +46,12 @@ Active job seekers screening many roles a week, career switchers who can't yet d
 Reports per day and repeat-ad cache hits (demand), share of reports with a CV (depth of engagement), and the role, region and salary-band mix (who it's actually serving). All of it comes from the anonymous stats page and cookieless page analytics.
 
 ### What's next
-- Report-quality evals in CI, so prompt or model changes can't quietly degrade output
+- Grow the eval set from real (anonymised) job ads, and compare models on it before switching
 - Localised UI labels for non-English reports
 
 ## Stack
 
-Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · LLM (any OpenAI-compatible API, or the Claude API) · Cloudflare Turnstile · Upstash Redis · Vercel
+Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · LLM (any OpenAI-compatible API, or the Claude API) · Cloudflare Turnstile · Upstash Redis · Vercel · Vitest
 
 ## How it works
 
@@ -64,6 +64,23 @@ Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · LLM (any Open
 7. Plain-English [Terms](src/app/terms/page.tsx) and [Privacy](src/app/privacy/page.tsx) pages explain this to users.
 
 Without an API key the app returns a built-in sample report, so you can run the UI locally with no setup.
+
+## Report quality evals
+
+A prompt or model change can make reports worse without breaking anything visible. The evals catch that.
+
+- **Cases** (`evals/cases.ts`): 12 fixed inputs that each test one promise. They cover stated and missing pay, monthly pay converted to yearly, a Russian ad (the report must be in Russian), remote roles with no location, a strong CV match and a stretch, a hype-heavy sales ad, an ad with instructions aimed at the AI, and a text that isn't a job ad.
+- **Checks** (`src/lib/report-checks.ts`): rules applied to every report.
+  - *Critical*: valid schema; no "red flag"; sane salary; stated pay used within 10%; right currency, language, work mode and role family; CV fields consistent with whether a CV was given; honest fit level; injected instructions not followed.
+  - *Style*: list sizes, a short verdict, and no copying 8+ words from the ad into the verdict or summary.
+- **Pass bar**: no critical failures, and at least 90% of all checks passing.
+
+```bash
+npm run eval                   # all cases, with the same model settings as the app
+npm run eval -- cv-stretch     # one case
+```
+
+In GitHub Actions the evals run on demand and on pull requests that touch the prompt, model code, schema or evals (workflow `Report evals`), using the `LLM_API_KEY` repository secret, and post a results table to the run summary. The checks themselves are unit-tested (`npm test`) on every push, with no API key needed.
 
 ## Protecting the API key
 
@@ -94,7 +111,7 @@ npm run dev
 Without a key you get the built-in sample report. Checks (run in CI on every push and pull request):
 
 ```bash
-npm run lint && npm run typecheck && npm run build
+npm run lint && npm run typecheck && npm test && npm run build
 ```
 
 ## Deploy on Vercel
