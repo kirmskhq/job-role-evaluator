@@ -5,7 +5,7 @@ Paste a job ad (or a link to one) and get a clear, one-screen read that tells yo
 - **Verdict and summary**: what the role really is, who it suits, and the likely company stage
 - **Reading between the lines**: phrases from the job ad and what they most likely mean in practice
 - **What will really be checked**, and what's listed but probably flexible
-- **Gaps**, with a tip for each: measured against your CV if you paste one (optional), otherwise what applicants commonly lack
+- **Gaps**, with a tip for each: measured against your CV if you add one (paste it, or upload a PDF/Word file), otherwise what applicants commonly lack
 - **Salary**: yearly and monthly gross range, from the job ad or estimated, and how it compares with the market
 - **Questions to ask the employer**: anything vague or worrying, turned into friendly, professional questions
 
@@ -42,7 +42,6 @@ Reports per day and repeat-ad cache hits (demand), share of reports with a CV (d
 
 ### What's next
 - Report-quality evals in CI, so prompt or model changes can't quietly degrade output
-- CV file upload (PDF/DOCX)
 - Localised UI labels for non-English reports
 
 ## Stack
@@ -55,8 +54,9 @@ Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · LLM (any Open
 2. Links are fetched server-side (`src/lib/fetch-ad.ts`). Private network addresses are blocked, and a schema.org `JobPosting` block is used when the page has one.
 3. The ad (and CV, if given) goes to the model wrapped in tags and is treated as data, not instructions (`src/lib/llm.ts`). The reply is validated against a Zod schema (`src/lib/schema.ts`); on an OpenAI-compatible provider a malformed reply gets one repair round.
 4. Reports for the same job ad (without a CV) are cached for 7 days under a hash of the ad text (`src/lib/cache.ts`), so repeats cost nothing and don't count against limits. CV-based reports are never cached.
-5. Nothing the user pastes is stored. After each report, only coarse anonymous fields (role family, seniority, industry, job region/country/work mode, salary band, visitor country code, CV yes/no, input type, date) are saved for research (`src/lib/stats.ts`), viewable at `/stats?key=STATS_KEY`.
-6. Plain-English [Terms](src/app/terms/page.tsx) and [Privacy](src/app/privacy/page.tsx) pages explain this to users.
+5. CV files (PDF via pdf.js, Word via mammoth) are parsed in the browser, capped at 2 MB and 5 pages; only the text is sent. The API rejects bodies over 100 KB and CVs over 20,000 characters before any model call.
+6. Nothing the user pastes is stored. After each report, only coarse anonymous fields (role family, seniority, industry, job region/country/work mode, salary band, visitor country code, CV yes/no, input type, date) are saved for research (`src/lib/stats.ts`), viewable at `/stats?key=STATS_KEY`.
+7. Plain-English [Terms](src/app/terms/page.tsx) and [Privacy](src/app/privacy/page.tsx) pages explain this to users.
 
 Without an API key the app returns a built-in sample report, so you can run the UI locally with no setup.
 
