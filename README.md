@@ -1,5 +1,10 @@
 # Job Role Evaluator
 
+[![CI](https://github.com/kirmskhq/job-role-evaluator/actions/workflows/ci.yml/badge.svg)](https://github.com/kirmskhq/job-role-evaluator/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**[Try it live: job-role-evaluator.vercel.app](https://job-role-evaluator.vercel.app)**. Free, no sign-up.
+
 Paste a job ad (or a link to one) and get a clear, one-screen read that tells you what the ad doesn't say outright:
 
 - **Verdict and summary**: what the role really is, who it suits, and the likely company stage
@@ -82,8 +87,14 @@ The app is built to collect as little as possible: no accounts, no tracking cook
 
 ```bash
 npm install
-cp .env.example .env.local   # optional: add ANTHROPIC_API_KEY
+cp .env.example .env.local   # optional: add LLM_API_KEY (or ANTHROPIC_API_KEY)
 npm run dev
+```
+
+Without a key you get the built-in sample report. Checks (run in CI on every push and pull request):
+
+```bash
+npm run lint && npm run typecheck && npm run build
 ```
 
 ## Deploy on Vercel
@@ -93,3 +104,7 @@ npm run dev
 3. In the project's **Storage** tab, add **Upstash for Redis** (free tier). It sets the Redis variables for you.
 4. Create a free Turnstile widget in Cloudflare for your Vercel domain, and add its two keys.
 5. Redeploy.
+
+## License
+
+[MIT](LICENSE)
